@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith_AI — Sun'iy Intellekt Platformasi va Admin Paneli</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            background-color: #04060d;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #fbbf24 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass-admin {
+            background: rgba(10, 14, 28, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.35);
+            border-radius: 999px;
+        }
+
+        /* Light Mode (Kun rejimi) */
+        body.light-mode {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        body.light-mode #login-screen,
+        body.light-mode #guest-chat-view,
+        body.light-mode #admin-dashboard,
+        body.light-mode #maintenance-screen {
+            background-color: #f1f5f9 !important;
+        }
+        body.light-mode .glass-admin,
+        body.light-mode .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            border-color: rgba(15, 23, 42, 0.12);
+            color: #0f172a;
+            box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+        }
+        body.light-mode #admin-sidebar,
+        body.light-mode #gc-sidebar {
+            background: #ffffff !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        body.light-mode #admin-dashboard header,
+        body.light-mode #guest-chat-view header,
+        body.light-mode #gc-input-bar {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        body.light-mode .bg-slate-900\/80,
+        body.light-mode .bg-slate-900,
+        body.light-mode .bg-black\/40,
+        body.light-mode .bg-black\/30,
+        body.light-mode .bg-white\/\[0\.03\],
+        body.light-mode .bg-white\/5 {
+            background-color: #f8fafc !important;
+            border-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        body.light-mode thead.sticky {
+            background-color: #f8fafc !important;
+        }
+        body.light-mode .text-white:not(.keep-white) {
+            color: #0f172a !important;
+        }
+        body.light-mode .text-slate-200,
+        body.light-mode .text-slate-300 {
+            color: #334155 !important;
+        }
+        body.light-mode .text-slate-400 {
+            color: #64748b !important;
+        }
+        body.light-mode input,
+        body.light-mode textarea,
+        body.light-mode select {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.18) !important;
+        }
+        body.light-mode .hover\:bg-white\/5:hover,
+        body.light-mode .hover\:bg-white\/10:hover {
+            background-color: rgba(15, 23, 42, 0.06) !important;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Toast Notification -->
+    <div id="admin-toast" class="fixed top-6 right-6 z-[80] hidden glass-admin px-5 py-3.5 rounded-2xl border border-amber-400/40 shadow-2xl flex items-center gap-3 transform transition-all duration-300 translate-y-[-20px] opacity-0">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="admin-toast-msg" class="text-sm font-medium text-white"></span>
+    </div>
+
+    <!-- MAINTENANCE SCREEN -->
+    <div id="maintenance-screen" class="hidden fixed inset-0 z-[70] bg-[#04060d] flex items-center justify-center p-4">
+        <div class="max-w-md w-full glass-admin rounded-3xl p-8 border border-amber-500/30 text-center space-y-5 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 text-2xl">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <h2 class="font-display text-2xl font-bold text-white">Texnik ishlar olib borilmoqda</h2>
+            <p class="text-sm text-slate-400">Zenith_AI tizimi hozirda yangilanmoqda. Iltimos, birozdan so‘ng qayta urinib ko‘ring.</p>
+            <button type="button" id="maintenance-back-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-bold text-sm hover:brightness-110 transition-all">
+                Kirish oynasiga qaytish
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. ENTRY ROLE SELECTION, ADMIN LOGIN & GUEST REGISTRATION -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-[#04060d] flex items-center justify-center p-4 overflow-y-auto">
+        <button id="login-theme-btn" type="button" title="Tun / Kun rejimi"
+            class="fixed top-5 right-5 z-20 px-3.5 py-2 rounded-xl glass-card border border-white/10 hover:border-amber-400/50 text-xs font-medium text-amber-300 flex items-center gap-2 transition-all">
+            <i class="theme-icon fa-solid fa-sun"></i>
+            <span class="theme-text">Kun</span>
+        </button>
+
+        <div class="w-full max-w-md glass-admin rounded-3xl p-8 border border-amber-500/30 shadow-2xl relative overflow-hidden my-auto">
+            <div class="absolute -top-20 -right-20 w-48 h-48 bg-amber-500/15 rounded-full blur-[70px] pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-48 h-48 bg-emerald-500/15 rounded-full blur-[70px] pointer-events-none"></div>
+
+            <div class="relative z-10 text-center space-y-3 mb-7">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-500/20 to-emerald-500/20 border border-amber-400/40 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-crown text-amber-400 text-2xl"></i>
+                </div>
+                <h1 class="font-display text-2xl font-bold text-white">Zenith<span class="gold-text">_AI</span></h1>
+                <p id="auth-subtitle" class="text-xs text-slate-400">Davom etish uchun kirish turini tanlang</p>
+            </div>
+
+            <!-- STEP 1: Role Selection -->
+            <div id="role-select-box" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button type="button" id="choose-admin-btn" class="p-5 rounded-2xl bg-slate-900/80 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/60 transition-all text-center space-y-2.5 group">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="font-display font-bold text-white text-base">Admin</div>
+                    <div class="text-[11px] text-slate-400">Parol bilan kirish</div>
+                </button>
+
+                <button type="button" id="choose-guest-btn" class="p-5 rounded-2xl bg-slate-900/80 hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/60 transition-all text-center space-y-2.5 group">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div class="font-display font-bold text-white text-base">Mehmon</div>
+                    <div class="text-[11px] text-slate-400">Ro‘yxatdan o‘tish</div>
+                </button>
+            </div>
+
+            <!-- STEP 2A: Admin Login Form -->
+            <form id="admin-login-form" class="hidden relative z-10 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Admin Login</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user-shield absolute left-4 top-1/2 -translate-y-1/2 text-amber-400/70 text-sm"></i>
+                        <input id="login-user" type="text" value="admin" required
+                            class="w-full bg-slate-900/80 border border-white/10 focus:border-amber-400/60 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Parol</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-amber-400/70 text-sm"></i>
+                        <input id="login-pass" type="password" placeholder="Parolni kiriting (uzbi_707)" required
+                            class="w-full bg-slate-900/80 border border-white/10 focus:border-amber-400/60 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-all">
+                    </div>
+                    <p id="login-error" class="hidden text-xs text-rose-400 mt-1.5 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> Login yoki parol noto‘g‘ri! (Parol: uzbi_707)
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 transition-all hover:scale-[1.02]">
+                    Admin Panelga Kirish
+                </button>
+                <button type="button" class="back-to-roles-btn w-full py-2 text-xs text-slate-400 hover:text-white transition-colors">
+                    ← Orqaga (Tanlovga qaytish)
+                </button>
+            </form>
+
+            <!-- STEP 2B: Guest Registration Form -->
+            <form id="guest-register-form" class="hidden relative z-10 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Ism va Familiya</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/70 text-sm"></i>
+                        <input id="guest-name" type="text" placeholder="Masalan: Azizbek Karimov" required
+                            class="w-full bg-slate-900/80 border border-white/10 focus:border-emerald-400/60 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Telefon raqam yoki Email</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/70 text-sm"></i>
+                        <input id="guest-contact" type="text" placeholder="+998 90 123 45 67" required
+                            class="w-full bg-slate-900/80 border border-white/10 focus:border-emerald-400/60 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Parol yarating</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/70 text-sm"></i>
+                        <input id="guest-pass" type="password" placeholder="Kamida 4 ta belgi" minlength="4" required
+                            class="w-full bg-slate-900/80 border border-white/10 focus:border-emerald-400/60 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-all">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all hover:scale-[1.02]">
+                    Ro‘yxatdan o‘tish va Kirish
+                </button>
+                <button type="button" class="back-to-roles-btn w-full py-2 text-xs text-slate-400 hover:text-white transition-colors">
+                    ← Orqaga (Tanlovga qaytish)
+                </button>
+            </form>
+
+            <div class="relative z-10 mt-6 pt-4 border-t border-white/10 text-center">
+                <p class="text-[11px] text-slate-500">Admin demo: Login <code class="text-amber-400">admin</code> / Parol <code class="text-amber-400">uzbi_707</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN ADMIN DASHBOARD -->
+    <div id="admin-dashboard" class="hidden min-h-screen flex">
+        <div id="admin-backdrop" class="fixed inset-0 bg-black/60 z-20 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-[#080d1a]/95 border-r border-white/10 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/25 to-emerald-500/25 border border-amber-400/40 flex items-center justify-center">
+                        <i class="fa-solid fa-crown text-amber-400"></i>
+                    </div>
+                    <div>
+                        <div class="font-display font-bold text-lg text-white leading-tight">Zenith<span class="gold-text">_AI</span></div>
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-emerald-400">Admin Console</div>
+                    </div>
+                </div>
+                <button id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scroll">
+                <button data-tab="overview" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i> Umumiy Ko‘rinish
+                </button>
+                <button data-tab="users" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 border border-transparent text-sm font-medium transition-all">
+                    <i class="fa-solid fa-users w-5 text-center"></i> Foydalanuvchilar
+                </button>
+                <button data-tab="ai-control" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 border border-transparent text-sm font-medium transition-all">
+                    <i class="fa-solid fa-sliders w-5 text-center"></i> AI Sozlamalari
+                </button>
+                <button data-tab="logs" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 border border-transparent text-sm font-medium transition-all">
+                    <i class="fa-solid fa-terminal w-5 text-center"></i> Tizim Loglari
+                </button>
+            </nav>
+
+            <!-- Admin Profile Card -->
+            <div class="p-4 border-t border-white/10 space-y-3">
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-500 flex items-center justify-center text-slate-950 font-bold text-sm flex-shrink-0">
+                        DO
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white truncate">Diorbekov Oybek</div>
+                        <div class="text-[10px] text-amber-400 truncate">Bosh Admin • +998 50 800 25 61</div>
+                    </div>
+                </div>
+                <button id="admin-logout-btn" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-right-from-bracket"></i> Chiqish (Logout)
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-10 px-4 sm:px-8 py-4 bg-[#060913]/85 backdrop-blur-xl border-b border-white/10 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button id="open-sidebar-btn" class="lg:hidden p-2.5 rounded-xl glass-card text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="font-display font-bold text-lg sm:text-xl text-white">Umumiy Ko‘rinish</h2>
+                        <p id="system-status-indicator" class="text-xs text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Tizim faol • Barcha serverlar ishlamoqda
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button id="theme-toggle-btn" type="button" title="Tun / Kun rejimi" class="px-3.5 py-2 rounded-xl glass-card border border-white/10 hover:border-amber-400/50 text-xs sm:text-sm font-medium text-amber-400 flex items-center gap-2 transition-all">
+                        <i class="theme-icon fa-solid fa-sun"></i>
+                        <span class="theme-text hidden sm:inline">Kun</span>
+                    </button>
+                    <button id="preview-guest-site-btn" type="button" class="px-4 py-2 rounded-xl glass-card border border-white/10 hover:border-amber-400/40 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-amber-400 text-xs"></i>
+                        <span class="hidden sm:inline">Saytga O‘tish</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-8 space-y-6 max-w-7xl w-full mx-auto">
+
+                <!-- TAB 1: OVERVIEW -->
+                <div id="tab-overview" class="admin-tab space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-amber-400">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Jami Foydalanuvchilar</span>
+                                <i class="fa-solid fa-users text-amber-400 text-base"></i>
+                            </div>
+                            <div id="stat-total-users" class="font-display text-3xl font-bold text-white">55</div>
+                            <div id="stat-active-users" class="text-xs text-emerald-400">Faol obunachilar</div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-emerald-400">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Bugungi AI So‘rovlar</span>
+                                <i class="fa-solid fa-microchip text-emerald-400 text-base"></i>
+                            </div>
+                            <div id="stat-ai-requests" class="font-display text-3xl font-bold text-white">8,942</div>
+                            <div class="text-xs text-emerald-400">O‘rtacha javob: 0.8s</div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-sky-400">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Yaratilgan Rasmlar</span>
+                                <i class="fa-solid fa-image text-sky-400 text-base"></i>
+                            </div>
+                            <div id="stat-images" class="font-display text-3xl font-bold text-white">34,120</div>
+                            <div class="text-xs text-sky-400">+22% o‘sish</div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-rose-400">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Pro / Enterprise</span>
+                                <i class="fa-solid fa-crown text-rose-400 text-base"></i>
+                            </div>
+                            <div id="stat-paid-users" class="font-display text-3xl font-bold text-white">0</div>
+                            <div class="text-xs text-emerald-400">Pullik tariflar</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-semibold text-white">Haftalik AI Faolligi</h3>
+                                <span class="text-xs text-amber-400 font-medium">So‘nggi 7 kun</span>
+                            </div>
+                            <div class="h-52 flex items-end justify-between gap-2 sm:gap-4 pt-4">
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-amber-500/20 to-amber-400 rounded-t-xl h-24"></div><span class="text-[11px] text-slate-400">Du</span></div>
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-amber-500/20 to-amber-400 rounded-t-xl h-32"></div><span class="text-[11px] text-slate-400">Se</span></div>
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-emerald-500/20 to-emerald-400 rounded-t-xl h-44"></div><span class="text-[11px] text-slate-400">Ch</span></div>
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-amber-500/20 to-amber-400 rounded-t-xl h-28"></div><span class="text-[11px] text-slate-400">Pa</span></div>
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-emerald-500/20 to-emerald-400 rounded-t-xl h-40"></div><span class="text-[11px] text-slate-400">Ju</span></div>
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-amber-500/20 to-amber-400 rounded-t-xl h-36"></div><span class="text-[11px] text-slate-400">Sh</span></div>
+                                <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-emerald-500/30 to-amber-400 rounded-t-xl h-48"></div><span class="text-[11px] text-amber-400 font-bold">Ya</span></div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 space-y-4">
+                            <h3 class="font-display font-semibold text-white">Tezkor Boshqaruv</h3>
+                            <div class="space-y-3">
+                                <button type="button" id="quick-clear-cache" class="w-full p-3 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/30 text-left flex items-center justify-between transition-all">
+                                    <span class="text-xs font-medium text-white"><i class="fa-solid fa-broom text-amber-400 mr-2"></i> Keshni tozalash</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+                                </button>
+                                <button type="button" id="quick-backup-btn" class="w-full p-3 rounded-xl bg-white/5 hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/30 text-left flex items-center justify-between transition-all">
+                                    <span class="text-xs font-medium text-white"><i class="fa-solid fa-database text-emerald-400 mr-2"></i> Backup yuklab olish (.json)</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+                                </button>
+                                <button type="button" id="quick-announce-btn" class="w-full p-3 rounded-xl bg-white/5 hover:bg-sky-500/15 border border-white/10 hover:border-sky-400/30 text-left flex items-center justify-between transition-all">
+                                    <span class="text-xs font-medium text-white"><i class="fa-solid fa-bullhorn text-sky-400 mr-2"></i> E’lonni tahrirlash</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: USERS MANAGEMENT -->
+                <div id="tab-users" class="admin-tab hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                            <div>
+                                <h3 class="font-display font-semibold text-white">Barcha Foydalanuvchilar</h3>
+                                <p id="users-count-badge" class="text-xs text-emerald-400 mt-0.5">Jami: 55 ta foydalanuvchi</p>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <input id="user-search" type="text" placeholder="Ism, tarif yoki holat..." class="bg-slate-900 border border-white/10 focus:border-amber-400/60 rounded-xl px-4 py-2 text-xs text-white outline-none w-full sm:w-64">
+                                <button id="add-user-btn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-bold text-xs hover:brightness-110 transition-all whitespace-nowrap">
+                                    <i class="fa-solid fa-plus mr-1"></i> Qo‘shish
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto max-h-[540px] overflow-y-auto custom-scroll">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead class="sticky top-0 bg-[#0b1121] z-10">
+                                    <tr class="border-b border-white/10 text-slate-400">
+                                        <th class="pb-3 pt-1 font-medium">#</th>
+                                        <th class="pb-3 pt-1 font-medium">Foydalanuvchi</th>
+                                        <th class="pb-3 pt-1 font-medium">Tarif</th>
+                                        <th class="pb-3 pt-1 font-medium">Holat</th>
+                                        <th class="pb-3 pt-1 font-medium text-right">Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-white/5 text-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: AI CONTROL -->
+                <div id="tab-ai-control" class="admin-tab hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 space-y-5 max-w-2xl">
+                        <h3 class="font-display font-semibold text-white">Zenith_AI Tizim Sozlamalari</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/5">
+                                <div>
+                                    <div class="text-sm font-medium text-white">Texnik xizmat rejimi (Maintenance)</div>
+                                    <div class="text-xs text-slate-400">Mehmonlar uchun saytni vaqtincha yopish</div>
+                                </div>
+                                <input id="setting-maintenance" type="checkbox" class="w-5 h-5 accent-amber-500 cursor-pointer">
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/5">
+                                <div>
+                                    <div class="text-sm font-medium text-white">AI Rasm Generatsiyasi</div>
+                                    <div class="text-xs text-slate-400">Chat ichida rasm chizish funksiyasi</div>
+                                </div>
+                                <input id="setting-image-gen" type="checkbox" checked class="w-5 h-5 accent-emerald-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-2">Sayt e’lon matni (Mehmon bosh sahifasi uchun)</label>
+                                <input id="setting-announcement" type="text" value="Zenith_AI v3.0 ishga tushdi — barcha yangi vositalarni sinab ko‘ring!" class="w-full bg-slate-900 border border-white/10 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-2">Gemini API Kaliti (Ixtiyoriy — bo‘sh qolsa Demo AI ishlaydi)</label>
+                                <input id="setting-api-key" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-white/10 focus:border-emerald-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                                <p class="text-[11px] text-slate-400 mt-1.5">Kalit faqat sizning brauzeringizdagi localStorage'da saqlanadi.</p>
+                            </div>
+                            <button id="save-settings-btn" type="button" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-bold text-sm hover:brightness-110 transition-all">
+                                Sozlamalarni Saqlash
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: SYSTEM LOGS -->
+                <div id="tab-logs" class="admin-tab hidden">
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-white text-base">Jonli Tizim Loglari</h3>
+                            <button id="clear-logs-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 transition-colors">
+                                Tozalash
+                            </button>
+                        </div>
+                        <div id="logs-container" class="space-y-2.5 font-mono text-xs max-h-[460px] overflow-y-auto custom-scroll"></div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- USER DETAIL / ADD MODAL -->
+    <div id="user-modal" class="hidden fixed inset-0 z-[75] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-admin rounded-3xl p-6 border border-amber-400/30 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="user-modal-title" class="font-display font-bold text-lg text-white">Foydalanuvchi ma’lumotlari</h3>
+                <button id="close-user-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="user-modal-form" class="space-y-3.5">
+                <input type="hidden" id="modal-user-id">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">Ism Familiya</label>
+                    <input id="modal-user-name" type="text" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Tarif</label>
+                        <select id="modal-user-plan" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <option value="Free">Free</option>
+                            <option value="Pro">Pro</option>
+                            <option value="Enterprise">Enterprise</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Holat</label>
+                        <select id="modal-user-status" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <option value="Faol">Faol</option>
+                            <option value="Kutilmoqda">Kutilmoqda</option>
+                            <option value="Bloklangan">Bloklangan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button id="modal-delete-user-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+                        O‘chirish
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-bold text-xs hover:brightness-110">
+                        Saqlash
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. FULL-SCREEN STANDALONE LIVE CHAT FOR GUESTS -->
+    <div id="guest-chat-view" class="hidden fixed inset-0 z-50 bg-[#04060d] flex">
+        <div id="gc-backdrop" class="fixed inset-0 bg-black/60 z-10 hidden md:hidden"></div>
+
+        <aside id="gc-sidebar" class="fixed md:static inset-y-0 left-0 z-20 w-72 bg-[#080d1a]/95 border-r border-white/10 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+            <div class="p-4 border-b border-white/10 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/25 to-cyan-500/25 border border-emerald-400/40 flex items-center justify-center">
+                            <i class="fa-solid fa-sparkles text-emerald-400 text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-lg text-white leading-tight">Zenith<span class="gold-text">_AI</span></div>
+                            <div class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Live Chat</div>
+                        </div>
+                    </div>
+                    <button id="gc-close-sidebar" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <button id="gc-new-chat-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Yangi suhbat</span>
+                </button>
+            </div>
+
+            <div class="px-3 pt-3 pb-2 border-b border-white/10 space-y-1">
+                <button type="button" data-gc-page="home" class="gc-nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 transition-all">
+                    <i class="fa-solid fa-house w-4 text-center text-emerald-400"></i> Bosh sahifa
+                </button>
+                <button type="button" data-gc-page="chat" class="gc-nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 transition-all">
+                    <i class="fa-solid fa-comments w-4 text-center"></i> Live Chat
+                </button>
+                <button type="button" data-gc-page="tools" class="gc-nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-cyan-400"></i> AI Asboblar
+                </button>
+                <button type="button" data-gc-page="profile" class="gc-nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 transition-all">
+                    <i class="fa-solid fa-user w-4 text-center text-amber-400"></i> Profil
+                </button>
+            </div>
+
+            <div id="gc-history-list" class="flex-1 overflow-y-auto p-3 space-y-1.5 custom-scroll"></div>
+
+            <div class="p-3 border-t border-white/10 space-y-2">
+                <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div id="gc-user-avatar" class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-bold text-xs flex-shrink-0">M</div>
+                    <div class="min-w-0 flex-1">
+                        <div id="gc-user-name" class="text-xs font-semibold text-white truncate">Mehmon</div>
+                        <div id="gc-user-contact" class="text-[10px] text-emerald-400 truncate">Online</div>
+                    </div>
+                </div>
+                <button id="gc-back-admin-btn" type="button" class="hidden w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-user-shield"></i> Admin Panelga qaytish
+                </button>
+                <button id="gc-logout-btn" type="button" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-right-from-bracket"></i> Chiqish
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0 h-full">
+            <header class="px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#080a16]/80 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="gc-open-sidebar" type="button" class="md:hidden p-2 rounded-xl glass-card text-slate-200 hover:text-white">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="gc-chat-title" class="font-display font-semibold text-white text-sm sm:text-base truncate">Yangi suhbat</h2>
+                        <p id="gc-ai-engine-badge" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Zenith_AI • Jonli Suhbat
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button id="gc-theme-btn" type="button" title="Tun / Kun rejimi" class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-xs text-amber-400 flex items-center gap-1.5 transition-all">
+                        <i class="theme-icon fa-solid fa-sun"></i>
+                        <span class="theme-text hidden sm:inline">Kun</span>
+                    </button>
+                    <button id="gc-clear-btn" type="button" class="px-3.5 py-1.5 rounded-xl glass-card hover:bg-white/10 text-xs text-slate-300 flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        <span class="hidden sm:inline">Tozalash</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PAGE 1: GUEST HOME -->
+            <div id="gc-page-home" class="gc-page hidden flex-1 overflow-y-auto p-5 sm:p-8 custom-scroll">
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div id="gc-announcement-banner" class="glass-card rounded-2xl px-5 py-3.5 border border-amber-400/30 flex items-center gap-3 text-xs sm:text-sm text-amber-300">
+                        <i class="fa-solid fa-bullhorn text-amber-400"></i>
+                        <span id="gc-announcement-text">Zenith_AI v3.0 ishga tushdi — barcha yangi vositalarni sinab ko‘ring!</span>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-emerald-400/25 space-y-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold">
+                            <i class="fa-solid fa-sparkles"></i> Zenith_AI Mehmon Portali
+                        </span>
+                        <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">Xush kelibsiz, <span id="gc-home-name" class="gold-text">Mehmon</span>!</h3>
+                        <p class="text-sm text-slate-400 max-w-2xl">Sun’iy intellekt bilan jonli muloqot qiling, rasmlar yarating va kundalik ishlaringiz uchun qulay AI vositalardan foydalaning.</p>
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <button type="button" onclick="switchGuestPage('chat')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm hover:brightness-110 transition-all">
+                                <i class="fa-solid fa-comments mr-1.5"></i> Live Chatni ochish
+                            </button>
+                            <button type="button" onclick="switchGuestPage('tools')" class="px-5 py-2.5 rounded-xl glass-card border border-white/10 hover:border-cyan-400/50 text-white font-semibold text-sm transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-cyan-400"></i> AI Asboblar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div onclick="switchGuestPage('chat')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-emerald-400/40 transition-all space-y-2">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-robot"></i></div>
+                            <div class="font-display font-bold text-white text-sm">Jonli AI Chat</div>
+                            <div class="text-xs text-slate-400">O‘zbek, rus va ingliz tilida savollarga tezkor javob oling.</div>
+                        </div>
+                        <div onclick="switchGuestPage('tools')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-cyan-400/40 transition-all space-y-2">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-language"></i></div>
+                            <div class="font-display font-bold text-white text-sm">Tarjimon & Asboblar</div>
+                            <div class="text-xs text-slate-400">Matnlarni tarjima qiling, qisqartiring va kod yozing.</div>
+                        </div>
+                        <div onclick="switchGuestPage('profile')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-amber-400/40 transition-all space-y-2">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-id-card"></i></div>
+                            <div class="font-display font-bold text-white text-sm">Mening Profilim</div>
+                            <div class="text-xs text-slate-400">Ma’lumotlaringiz va faolligingizni ko‘ring.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: GUEST LIVE CHAT -->
+            <div id="gc-page-chat" class="gc-page flex-1 flex flex-col min-h-0">
+                <div id="gc-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scroll max-w-4xl w-full mx-auto"></div>
+
+                <div id="gc-input-bar" class="p-4 border-t border-white/10 bg-[#080a16]/90">
+                    <form id="gc-form" class="max-w-4xl mx-auto flex items-center gap-2.5 sm:gap-3">
+                        <button type="button" id="gc-image-mode-btn" title="Rasm yaratish rejimi"
+                            class="px-3.5 py-3 rounded-2xl glass-card border border-white/10 hover:border-amber-400/60 text-slate-300 hover:text-amber-400 text-xs font-semibold flex items-center gap-1.5 transition-all flex-shrink-0">
+                            <i class="fa-solid fa-image"></i>
+                            <span class="hidden sm:inline">Rasm yaratish</span>
+                        </button>
+                        <input id="gc-input" type="text" placeholder="Zenith_AI ga savol yozing yoki 'Rasm chiz: ...'" autocomplete="off"
+                            class="flex-1 bg-slate-900/80 border border-white/10 focus:border-emerald-400/60 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition-all">
+                        <button type="submit" id="gc-send-btn"
+                            class="w-11 h-11 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/25 transition-all hover:scale-105 flex-shrink-0">
+                            <i class="fa-solid fa-paper-plane text-sm font-bold"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PAGE 3: GUEST AI TOOLS -->
+            <div id="gc-page-tools" class="gc-page hidden flex-1 overflow-y-auto p-5 sm:p-8 custom-scroll">
+                <div class="max-w-3xl mx-auto space-y-5">
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i> Tezkor AI Asboblar
+                        </h3>
+                        <textarea id="gc-tool-input" rows="4" placeholder="Tarjima qilish, qisqartirish yoki kod yozish uchun matn kiriting..." class="w-full bg-slate-900/80 border border-white/10 focus:border-cyan-400/60 rounded-2xl p-4 text-sm text-white outline-none resize-none"></textarea>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="runGuestTool('translate')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-400 text-xs font-semibold">O‘zbekchaga tarjima</button>
+                            <button type="button" onclick="runGuestTool('summarize')" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-400 text-xs font-semibold">Qisqartirish</button>
+                            <button type="button" onclick="runGuestTool('code')" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-400 text-xs font-semibold">Kod yozish</button>
+                        </div>
+                        <div id="gc-tool-output" class="p-4 rounded-2xl bg-black/30 border border-white/10 text-sm text-slate-200 min-h-[110px]">
+                            Natija shu yerda chiqadi...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: GUEST PROFILE -->
+            <div id="gc-page-profile" class="gc-page hidden flex-1 overflow-y-auto p-5 sm:p-8 custom-scroll">
+                <div class="max-w-xl mx-auto glass-card rounded-3xl p-6 sm:p-8 space-y-5 text-center">
+                    <div id="gc-profile-avatar" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-display font-bold text-2xl">M</div>
+                    <div>
+                        <h3 id="gc-profile-name" class="font-display text-2xl font-bold text-white">Mehmon</h3>
+                        <p id="gc-profile-contact" class="text-sm text-emerald-400 mt-1">Online</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left">
+                        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="text-[11px] text-slate-400">Tarif</div>
+                            <div class="text-sm font-bold text-white mt-0.5">Free (Mehmon)</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="text-[11px] text-slate-400">Suhbatlar</div>
+                            <div id="gc-profile-chats-count" class="text-sm font-bold text-cyan-400 mt-0.5">0 ta</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 col-span-2 sm:col-span-1">
+                            <div class="text-[11px] text-slate-400">Holat</div>
+                            <div class="text-sm font-bold text-emerald-400 mt-0.5">Faol</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showAdminToast(message) {
+            const toast = document.getElementById('admin-toast');
+            const msg = document.getElementById('admin-toast-msg');
+            if (!toast || !msg) return;
+            msg.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-[-20px]', 'opacity-0');
+            }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-20px]', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        const SETTINGS_KEY = 'zenith_ai_settings_v1';
+        const LOGS_KEY = 'zenith_ai_logs_v1';
+
+        let appSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || {
+            maintenance: false,
+            imageGen: true,
+            announcement: "Zenith_AI v3.0 ishga tushdi — barcha yangi vositalarni sinab ko‘ring!",
+            apiKey: ""
+        };
+
+        let systemLogs = JSON.parse(localStorage.getItem(LOGS_KEY) || 'null') || [
+            { time: '11:30:12', type: 'SYSTEM', color: 'text-emerald-400', text: 'Zenith_AI tizimi muvaffaqiyatli ishga tushdi' },
+            { time: '11:31:05', type: 'IMAGE', color: 'text-sky-400', text: 'AI Rasm generatori moduli tayyor' },
+            { time: '11:32:18', type: 'BACKUP', color: 'text-slate-300', text: 'Avtomatik saqlash (localStorage) faol' }
+        ];
+
+        function addSystemLog(type, text, color = 'text-amber-300') {
+            const now = new Date().toTimeString().slice(0, 8);
+            systemLogs.unshift({ time: now, type, color, text });
+            if (systemLogs.length > 60) systemLogs.pop();
+            localStorage.setItem(LOGS_KEY, JSON.stringify(systemLogs));
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logs-container');
+            if (!container) return;
+            if (systemLogs.length === 0) {
+                container.innerHTML = `<div class="p-3 rounded-xl bg-black/40 border border-white/5 text-slate-400">Hozircha loglar yo‘q.</div>`;
+                return;
+            }
+            container.innerHTML = systemLogs.map(l => `
+                <div class="p-3 rounded-xl bg-black/40 border border-white/5 ${l.color}">
+                    [${escapeHtml(l.time)}] ${escapeHtml(l.type)}: ${escapeHtml(l.text)}
+                </div>
+            `).join('');
+        }
+
+        function applySettingsToUI() {
+            const elMaint = document.getElementById('setting-maintenance');
+            const elImg = document.getElementById('setting-image-gen');
+            const elAnn = document.getElementById('setting-announcement');
+            const elKey = document.getElementById('setting-api-key');
+
+            if (elMaint) elMaint.checked = !!appSettings.maintenance;
+            if (elImg) elImg.checked = !!appSettings.imageGen;
+            if (elAnn) elAnn.value = appSettings.announcement || '';
+            if (elKey) elKey.value = appSettings.apiKey || '';
+
+            const gcAnn = document.getElementById('gc-announcement-text');
+            const gcAnnBox = document.getElementById('gc-announcement-banner');
+            if (gcAnn && gcAnnBox) {
+                if (appSettings.announcement && appSettings.announcement.trim()) {
+                    gcAnn.textContent = appSettings.announcement;
+                    gcAnnBox.classList.remove('hidden');
+                } else {
+                    gcAnnBox.classList.add('hidden');
+                }
+            }
+
+            const imgBtn = document.getElementById('gc-image-mode-btn');
+            if (imgBtn) {
+                imgBtn.classList.toggle('hidden', !appSettings.imageGen);
+                if (!appSettings.imageGen) gcImageMode = false;
+            }
+
+            const statusEl = document.getElementById('system-status-indicator');
+            if (statusEl) {
+                statusEl.innerHTML = appSettings.maintenance
+                    ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Texnik xizmat rejimi yoqilgan`
+                    : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Tizim faol • Barcha serverlar ishlamoqda`;
+                statusEl.className = appSettings.maintenance
+                    ? 'text-xs text-amber-400 flex items-center gap-1.5'
+                    : 'text-xs text-emerald-400 flex items-center gap-1.5';
+            }
+
+            const engineBadge = document.getElementById('gc-ai-engine-badge');
+            if (engineBadge) {
+                const hasKey = !!(appSettings.apiKey && appSettings.apiKey.trim());
+                engineBadge.innerHTML = `
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    ${hasKey ? 'Gemini API • Jonli Suhbat' : 'Zenith_AI Demo Engine • Tayyor'}
+                `;
+            }
+        }
+
+        const loginScreen = document.getElementById('login-screen');
+        const dashboard = document.getElementById('admin-dashboard');
+        const maintenanceScreen = document.getElementById('maintenance-screen');
+        const guestChatView = document.getElementById('guest-chat-view');
+        const roleSelectBox = document.getElementById('role-select-box');
+        const adminLoginForm = document.getElementById('admin-login-form');
+        const guestRegisterForm = document.getElementById('guest-register-form');
+        const authSubtitle = document.getElementById('auth-subtitle');
+        const loginError = document.getElementById('login-error');
+
+        function showRoleSelection() {
+            roleSelectBox.classList.remove('hidden');
+            adminLoginForm.classList.add('hidden');
+            guestRegisterForm.classList.add('hidden');
+            loginError.classList.add('hidden');
+            authSubtitle.textContent = 'Davom etish uchun kirish turini tanlang';
+        }
+
+        document.getElementById('choose-admin-btn').addEventListener('click', () => {
+            roleSelectBox.classList.add('hidden');
+            adminLoginForm.classList.remove('hidden');
+            guestRegisterForm.classList.add('hidden');
+            authSubtitle.textContent = 'Admin login va parolni kiriting';
+            document.getElementById('login-pass').focus();
+        });
+
+        document.getElementById('choose-guest-btn').addEventListener('click', () => {
+            if (appSettings.maintenance) {
+                loginScreen.classList.add('hidden');
+                maintenanceScreen.classList.remove('hidden');
+                return;
+            }
+            roleSelectBox.classList.add('hidden');
+            adminLoginForm.classList.add('hidden');
+            guestRegisterForm.classList.remove('hidden');
+            authSubtitle.textContent = "Mehmon sifatida ro‘yxatdan o‘ting";
+            document.getElementById('guest-name').focus();
+        });
+
+        document.getElementById('maintenance-back-btn').addEventListener('click', () => {
+            maintenanceScreen.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            showRoleSelection();
+        });
+
+        document.querySelectorAll('.back-to-roles-btn').forEach(btn => {
+            btn.addEventListener('click', showRoleSelection);
+        });
+
+        const USERS_STORAGE_KEY = 'zenith_ai_users_list_v1';
+        const sampleFirstNames = ['Azizbek', 'Diorbek', 'Madina', 'Jasur', 'Nilufar', 'Sardor', 'Shaxzoda', 'Bekzod', 'Malika', 'Timur', 'Sevara', 'Ulugbek', 'Zarina', 'Kamron', 'Nigora', 'Doston', 'Laylo', 'Bobur', 'Farida', 'Shohruh'];
+        const sampleLastNames = ['Karimov', 'Rahimov', 'Aliyev', 'Umarova', 'Toshmatov', 'Yusupov', 'Ismoilova', 'Mirzayev', 'Qodirov', 'Rustamova', 'Ergashev', 'Sobirova', 'Abdullayev', 'Nazarova'];
+        const samplePlans = ['Free', 'Free', 'Pro', 'Pro', 'Enterprise'];
+
+        let usersList = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || 'null');
+        if (!Array.isArray(usersList) || usersList.length < 1) {
+            usersList = Array.from({ length: 55 }, (_, i) => ({
+                id: 1000 + i,
+                name: `${sampleFirstNames[i % sampleFirstNames.length]} ${sampleLastNames[(i * 3) % sampleLastNames.length]}`,
+                plan: samplePlans[i % samplePlans.length],
+                status: i % 9 === 0 ? 'Kutilmoqda' : 'Faol'
+            }));
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+        }
+
+        function saveUsers() {
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+            updateDashboardStats();
+        }
+
+        function updateDashboardStats() {
+            const totalEl = document.getElementById('stat-total-users');
+            const activeEl = document.getElementById('stat-active-users');
+            const paidEl = document.getElementById('stat-paid-users');
+
+            const activeCount = usersList.filter(u => u.status === 'Faol').length;
+            const paidCount = usersList.filter(u => u.plan === 'Pro' || u.plan === 'Enterprise').length;
+
+            if (totalEl) totalEl.textContent = usersList.length.toLocaleString();
+            if (activeEl) activeEl.textContent = `${activeCount} ta faol foydalanuvchi`;
+            if (paidEl) paidEl.textContent = paidCount.toLocaleString();
+        }
+
+        function renderUsersTable(filterText = '') {
+            const tbody = document.getElementById('users-table-body');
+            const badge = document.getElementById('users-count-badge');
+            if (!tbody) return;
+
+            const q = filterText.trim().toLowerCase();
+            const filtered = q
+                ? usersList.filter(u =>
+                    u.name.toLowerCase().includes(q) ||
+                    u.plan.toLowerCase().includes(q) ||
+                    u.status.toLowerCase().includes(q))
+                : usersList;
+
+            if (badge) {
+                badge.textContent = `Jami: ${usersList.length} ta foydalanuvchi (${filtered.length} ta ko‘rsatilmoqda)`;
+            }
+
+            tbody.innerHTML = filtered.map((u, idx) => {
+                const planCls = u.plan === 'Enterprise'
+                    ? 'bg-amber-500/20 text-amber-400 border-amber-400/30'
+                    : u.plan === 'Pro'
+                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-400/30'
+                        : 'bg-slate-700/40 text-slate-300 border-white/10';
+                const statusCls = u.status === 'Faol'
+                    ? 'text-emerald-400'
+                    : u.status === 'Bloklangan'
+                        ? 'text-rose-400'
+                        : 'text-amber-400';
+                return `
+                    <tr class="hover:bg-white/[0.03] transition-colors">
+                        <td class="py-3 pr-2 text-slate-500">${idx + 1}</td>
+                        <td class="py-3 pr-3 font-medium text-white">${escapeHtml(u.name)}</td>
+                        <td class="py-3 pr-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] border ${planCls}">${escapeHtml(u.plan)}</span></td>
+                        <td class="py-3 pr-3 text-xs ${statusCls}">${escapeHtml(u.status)}</td>
+                        <td class="py-3 text-right">
+                            <button type="button" onclick="openUserModal(${u.id})" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 text-xs text-slate-300 hover:text-amber-400 transition-colors">Ko‘rish</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const userModal = document.getElementById('user-modal');
+        const modalForm = document.getElementById('user-modal-form');
+
+        function openUserModal(userId = null) {
+            const title = document.getElementById('user-modal-title');
+            const idInput = document.getElementById('modal-user-id');
+            const nameInput = document.getElementById('modal-user-name');
+            const planInput = document.getElementById('modal-user-plan');
+            const statusInput = document.getElementById('modal-user-status');
+            const delBtn = document.getElementById('modal-delete-user-btn');
+
+            if (userId === null) {
+                title.textContent = 'Yangi foydalanuvchi qo‘shish';
+                idInput.value = '';
+                nameInput.value = '';
+                planInput.value = 'Free';
+                statusInput.value = 'Faol';
+                delBtn.classList.add('hidden');
+            } else {
+                const u = usersList.find(x => x.id === userId);
+                if (!u) return;
+                title.textContent = 'Foydalanuvchini tahrirlash';
+                idInput.value = u.id;
+                nameInput.value = u.name;
+                planInput.value = u.plan;
+                statusInput.value = u.status;
+                delBtn.classList.remove('hidden');
+            }
+            userModal.classList.remove('hidden');
+        }
+
+        document.getElementById('add-user-btn').addEventListener('click', () => openUserModal(null));
+        document.getElementById('close-user-modal').addEventListener('click', () => userModal.classList.add('hidden'));
+
+        modalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const idVal = document.getElementById('modal-user-id').value;
+            const name = document.getElementById('modal-user-name').value.trim();
+            const plan = document.getElementById('modal-user-plan').value;
+            const status = document.getElementById('modal-user-status').value;
+            if (!name) return;
+
+            if (idVal) {
+                const u = usersList.find(x => String(x.id) === String(idVal));
+                if (u) {
+                    u.name = name;
+                    u.plan = plan;
+                    u.status = status;
+                    addSystemLog('USER', `"${name}" ma’lumotlari yangilandi (${plan}, ${status})`, 'text-sky-400');
+                    showAdminToast('Foydalanuvchi yangilandi!');
+                }
+            } else {
+                usersList.unshift({ id: Date.now(), name, plan, status });
+                addSystemLog('USER', `Yangi foydalanuvchi qo‘shildi: "${name}"`, 'text-emerald-400');
+                showAdminToast('Yangi foydalanuvchi qo‘shildi!');
+            }
+            saveUsers();
+            renderUsersTable(document.getElementById('user-search').value);
+            userModal.classList.add('hidden');
+        });
+
+        document.getElementById('modal-delete-user-btn').addEventListener('click', () => {
+            const idVal = document.getElementById('modal-user-id').value;
+            const u = usersList.find(x => String(x.id) === String(idVal));
+            usersList = usersList.filter(x => String(x.id) !== String(idVal));
+            saveUsers();
+            renderUsersTable(document.getElementById('user-search').value);
+            userModal.classList.add('hidden');
+            if (u) addSystemLog('USER', `"${u.name}" tizimdan o‘chirildi`, 'text-rose-400');
+            showAdminToast('Foydalanuvchi o‘chirildi');
+        });
+
+        adminLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            if (user === 'admin' && pass === 'uzbi_707') {
+                loginError.classList.add('hidden');
+                loginScreen.classList.add('hidden');
+                guestChatView.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                renderUsersTable();
+                updateDashboardStats();
+                renderLogs();
+                applySettingsToUI();
+                addSystemLog('AUTH', 'Administrator "Diorbekov Oybek" tizimga kirdi', 'text-amber-300');
+                showAdminToast('Xush kelibsiz, Bosh Admin!');
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        function launchGuestView(name, contact, fromAdminPreview = false) {
+            const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'M';
+            document.getElementById('gc-user-name').textContent = name;
+            document.getElementById('gc-user-contact').textContent = contact;
+            document.getElementById('gc-user-avatar').textContent = initials;
+            document.getElementById('gc-home-name').textContent = name;
+            document.getElementById('gc-profile-name').textContent = name;
+            document.getElementById('gc-profile-contact').textContent = contact;
+            document.getElementById('gc-profile-avatar').textContent = initials;
+
+            document.getElementById('gc-back-admin-btn').classList.toggle('hidden', !fromAdminPreview);
+
+            loginScreen.classList.add('hidden');
+            dashboard.classList.add('hidden');
+            guestChatView.classList.remove('hidden');
+            applySettingsToUI();
+            openGuestChat();
+            switchGuestPage(fromAdminPreview ? 'home' : 'chat');
+        }
+
+        guestRegisterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const contact = document.getElementById('guest-contact').value.trim();
+            if (!name || !contact) return;
+
+            usersList.unshift({
+                id: Date.now(),
+                name: `${name} (Mehmon)`,
+                plan: 'Free',
+                status: 'Faol'
+            });
+            saveUsers();
+            renderUsersTable();
+            addSystemLog('GUEST', `Yangi mehmon ro‘yxatdan o‘tdi: "${name}"`, 'text-emerald-400');
+
+            launchGuestView(name, contact, false);
+            showAdminToast(`Xush kelibsiz, ${name}! Live Chat ochildi.`);
+        });
+
+        document.getElementById('preview-guest-site-btn').addEventListener('click', () => {
+            launchGuestView('Diorbekov Oybek (Admin)', 'admin@zenith.ai', true);
+        });
+
+        document.getElementById('gc-back-admin-btn').addEventListener('click', () => {
+            guestChatView.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+        });
+
+        const gcSidebar = document.getElementById('gc-sidebar');
+        const gcBackdrop = document.getElementById('gc-backdrop');
+        const gcHistoryList = document.getElementById('gc-history-list');
+        const gcMessages = document.getElementById('gc-messages');
+        const gcChatTitle = document.getElementById('gc-chat-title');
+        const gcForm = document.getElementById('gc-form');
+        const gcInput = document.getElementById('gc-input');
+        const gcSendBtn = document.getElementById('gc-send-btn');
+        const gcImageModeBtn = document.getElementById('gc-image-mode-btn');
+
+        const GC_STORAGE_KEY = 'zenith_ai_guest_chats_v1';
+        let gcChats = JSON.parse(localStorage.getItem(GC_STORAGE_KEY) || '[]');
+        let gcActiveId = null;
+        let gcImageMode = false;
+        let gcBusy = false;
+
+        function gcSave() {
+            localStorage.setItem(GC_STORAGE_KEY, JSON.stringify(gcChats));
+            const countEl = document.getElementById('gc-profile-chats-count');
+            if (countEl) countEl.textContent = `${gcChats.length} ta`;
+        }
+
+        function gcFormatMd(text) {
+            let escaped = escapeHtml(text);
+            escaped = escaped.replace(/```(\w*)\n?([\s\S]*?)```/g, (m, l, code) => `<pre class="my-2 p-3 rounded-xl bg-black/50 border border-white/10 overflow-x-auto text-xs font-mono text-emerald-300"><code>${code.trim()}</code></pre>`);
+            escaped = escaped.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-white/10 text-emerald-400 font-mono text-xs">$1</code>');
+            escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+            escaped = escaped.replace(/^(?:\*|-|•)\s+(.*)$/gm, '<li class="ml-4 list-disc text-slate-200">$1</li>');
+            escaped = escaped.replace(/(<li.*<\/li>\n?)+/g, '<ul class="my-1.5 space-y-1">$&</ul>');
+            return escaped.replace(/\n/g, '<br>');
+        }
+
+        function gcWantsImage(text) {
+            if (!appSettings.imageGen) return false;
+            if (gcImageMode) return true;
+            const lower = text.toLowerCase();
+            return ['rasm chiz', 'rasm yarat', 'rasmini ber', 'rasm ', 'draw ', 'generate image', 'create image', 'нарисуй'].some(k => lower.includes(k));
+        }
+
+        function generateDemoReply(promptText) {
+            const q = promptText.toLowerCase();
+            if (q.includes('salom') || q.includes('assalom') || q.includes('hello') || q.includes('привет')) {
+                return `Assalomu alaykum! Men **Zenith_AI** yordamchisiman.\n\nSizga quyidagilarda yordam bera olaman:\n- Savollarga javob berish\n- Kod yozish (Python, HTML/JS, CSS)\n- Matn tarjima qilish va qisqartirish\n- **Rasm chizish** (masalan: \`Rasm chiz: futuristik Toshkent\`)\n\n*Eslatma:* To‘liq Gemini AI quvvatidan foydalanish uchun Admin paneldan **AI Sozlamalari**ga Gemini API kalitini kiriting.`;
+            }
+            if (q.includes('python')) {
+                return `Mana **Python** tilida sodda va tushunarli misol:\n\n\`\`\`python\ndef salom_ber(ism):\n    return f"Assalomu alaykum, {ism}! Zenith_AI ga xush kelibsiz."\n\nprint(salom_ber("Do'stim"))\n\`\`\`\n\nYana qanday funksiya yoki algoritm kerak?`;
+            }
+            if (q.includes('sayt') || q.includes('g\'oya') || q.includes('goya') || q.includes('idea')) {
+                return `Ajoyib sayt yaratish uchun **3 ta zamonaviy g‘oya**:\n\n- **AI O‘quv Platformasi:** Talabalar uchun test va konspekt tayyorlovchi xizmat.\n- **Mahalliy Xizmatlar Bozori:** Usta, repetitor va dizaynerlarni tez topish sayti.\n- **Biznes CRM & Analitika:** Kichik do‘konlar uchun kirim-chiqim nazorati.\n\nQaysi biri bo‘yicha texnik reja tuzib beray?`;
+            }
+            if (q.includes('kim yaratgan') || q.includes('muallif') || q.includes('creator')) {
+                return `**Zenith_AI** platformasi **Diorbekov Oybek** tomonidan yaratilgan.`;
+            }
+            return `Sizning so‘rovingiz qabul qilindi: **"${promptText}"**\n\nHozir tizim **Demo AI** rejimida ishlamoqda. Real vaqtda murakkab AI javoblarni olish uchun **Admin Panel → AI Sozlamalari** bo‘limiga Gemini API kalitini kiriting.\n\nHozircha men bilan *Python kodi*, *sayt g‘oyasi* yoki *rasm chizish* funksiyalarini sinab ko‘rishingiz mumkin!`;
+        }
+
+        function generateDemoCanvasImage(promptText) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 768;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 768, 512);
+            grad.addColorStop(0, '#071324');
+            grad.addColorStop(0.5, '#0f293a');
+            grad.addColorStop(1, '#102a22');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 768, 512);
+
+            const orb1 = ctx.createRadialGradient(220, 180, 10, 220, 180, 200);
+            orb1.addColorStop(0, 'rgba(52, 211, 153, 0.55)');
+            orb1.addColorStop(1, 'rgba(52, 211, 153, 0)');
+            ctx.fillStyle = orb1;
+            ctx.fillRect(0, 0, 768, 512);
+
+            const orb2 = ctx.createRadialGradient(560, 320, 10, 560, 320, 220);
+            orb2.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+            orb2.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = orb2;
+            ctx.fillRect(0, 0, 768, 512);
+
+            for (let i = 0; i < 65; i++) {
+                ctx.fillStyle = `rgba(255,255,255,${(Math.random() * 0.6 + 0.2).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(Math.random() * 768, Math.random() * 340, Math.random() * 2 + 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(4, 8, 18, 0.82)';
+            let x = 0;
+            while (x < 768) {
+                const w = 28 + Math.random() * 44;
+                const h = 70 + Math.random() * 170;
+                ctx.fillRect(x, 512 - h, w - 3, h);
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+                for (let wy = 512 - h + 12; wy < 495; wy += 16) {
+                    ctx.fillRect(x + 6, wy, Math.max(4, w - 16), 4);
+                }
+                ctx.fillStyle = 'rgba(4, 8, 18, 0.82)';
+                x += w;
+            }
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillRect(24, 24, 720, 64);
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+            ctx.strokeRect(24, 24, 720, 64);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            ctx.fillText('ZENITH_AI DEMO ARTWORK', 44, 50);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '14px Inter, sans-serif';
+            const clipped = promptText.length > 68 ? promptText.slice(0, 68) + '...' : promptText;
+            ctx.fillText(clipped, 44, 74);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        async function gcFetchReply(chatMessagesArr) {
+            const apiKey = (appSettings.apiKey || '').trim();
+            if (!apiKey) {
+                await new Promise(r => setTimeout(r, 550));
+                const lastUserMsg = [...chatMessagesArr].reverse().find(m => m.role === 'user');
+                return generateDemoReply(lastUserMsg ? lastUserMsg.text : '');
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const contents = chatMessagesArr
+                .filter(m => !m.imageUrl)
+                .map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+
+            const payload = {
+                contents,
+                systemInstruction: {
+                    parts: [{ text: "You are Zenith_AI — a helpful, smart AI assistant created by Diorbekov Oybek. Always reply in the user's language (Uzbek, Russian, or English)." }]
+                }
+            };
+
+            const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!reply) throw new Error('Empty response');
+            return reply;
+        }
+
+        async function gcFetchImage(promptText) {
+            const apiKey = (appSettings.apiKey || '').trim();
+            if (!apiKey) {
+                await new Promise(r => setTimeout(r, 700));
+                return generateDemoCanvasImage(promptText);
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const payload = { contents: [{ parts: [{ text: promptText }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } };
+            const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!res.ok) return generateDemoCanvasImage(promptText);
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!part?.inlineData?.data) return generateDemoCanvasImage(promptText);
+            return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+        }
+
+        function gcGetActiveChat() {
+            let chat = gcChats.find(c => c.id === gcActiveId);
+            if (!chat) {
+                if (gcChats.length > 0) {
+                    chat = gcChats[0];
+                    gcActiveId = chat.id;
+                } else {
+                    chat = { id: 'gc_' + Date.now(), title: 'Yangi suhbat', messages: [] };
+                    gcChats.unshift(chat);
+                    gcActiveId = chat.id;
+                    gcSave();
+                }
+            }
+            return chat;
+        }
+
+        function gcRenderHistory() {
+            gcHistoryList.innerHTML = gcChats.map(c => {
+                const active = c.id === gcActiveId;
+                return `
+                    <div data-chat-id="${c.id}" class="gc-hist-item group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer text-xs transition-all ${active ? 'bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-semibold' : 'hover:bg-white/5 text-slate-300 border border-transparent'}">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <i class="fa-regular fa-message text-[11px] ${active ? 'text-emerald-400' : 'text-slate-500'}"></i>
+                            <span class="truncate">${escapeHtml(c.title)}</span>
+                        </div>
+                        <button type="button" data-del-id="${c.id}" class="gc-del-btn opacity-0 group-hover:opacity-100 p-1 hover:text-rose-400"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                    </div>
+                `;
+            }).join('');
+
+            gcHistoryList.querySelectorAll('.gc-hist-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const delBtn = e.target.closest('.gc-del-btn');
+                    if (delBtn) {
+                        e.stopPropagation();
+                        const delId = delBtn.dataset.delId;
+                        gcChats = gcChats.filter(c => c.id !== delId);
+                        if (gcActiveId === delId) gcActiveId = gcChats.length ? gcChats[0].id : null;
+                        gcSave(); gcRenderHistory(); gcRenderMessages();
+                        return;
+                    }
+                    gcActiveId = el.dataset.chatId;
+                    switchGuestPage('chat');
+                    gcRenderHistory(); gcRenderMessages();
+                });
+            });
+        }
+
+        function gcRenderMessages() {
+            const chat = gcGetActiveChat();
+            if (gcChatTitle) gcChatTitle.textContent = chat.title;
+            if (chat.messages.length === 0) {
+                gcMessages.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/40 flex items-center justify-center shadow-xl">
+                            <i class="fa-solid fa-sparkles text-emerald-400 text-2xl"></i>
+                        </div>
+                        <div class="space-y-1.5 max-w-md">
+                            <h3 class="font-display text-2xl font-bold text-white">Salom! Men <span class="gold-text">Zenith_AI</span></h3>
+                            <p class="text-sm text-slate-400">O‘zbek, rus yoki ingliz tilida xohlagan savolingizni bering yoki rasm chizdiring.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 max-w-lg">
+                            <button type="button" onclick="gcSend('Menga sayt yaratish g\\'oyasini ber')" class="px-3.5 py-2 rounded-xl glass-card hover:border-emerald-400/50 text-xs text-slate-200 transition-all">Sayt yaratish g‘oyasi</button>
+                            <button type="button" onclick="gcSend('Rasm chiz: futuristik Toshkent kechasi')" class="px-3.5 py-2 rounded-xl glass-card border border-amber-400/30 hover:border-amber-400 text-xs text-amber-400 transition-all"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Rasm chiz: Toshkent</button>
+                            <button type="button" onclick="gcSend('Python tilida oddiy kod yozib ber')" class="px-3.5 py-2 rounded-xl glass-card hover:border-emerald-400/50 text-xs text-slate-200 transition-all">Python kodi</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            gcMessages.innerHTML = chat.messages.map(m => {
+                if (m.role === 'user') {
+                    return `<div class="flex justify-end"><div class="bg-gradient-to-r from-emerald-600 to-cyan-600 border border-emerald-400/30 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-white keep-white max-w-2xl leading-relaxed">${escapeHtml(m.text)}</div></div>`;
+                }
+                if (m.imageUrl) {
+                    return `<div class="flex items-start gap-3 max-w-md"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-500 flex items-center justify-center text-slate-950 text-xs flex-shrink-0"><i class="fa-solid fa-image"></i></div><div class="glass-card rounded-2xl rounded-tl-sm p-3 space-y-2 border border-amber-400/25"><div class="text-xs text-slate-300">Rasm: <strong class="text-amber-400">${escapeHtml(m.text || 'AI Rasm')}</strong></div><img src="${m.imageUrl}" class="w-full rounded-xl border border-white/10"><div class="flex justify-end"><a href="${m.imageUrl}" download="Zenith_AI_rasm.png" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Yuklab olish</a></div></div></div>`;
+                }
+                return `<div class="flex items-start gap-3 max-w-3xl"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 text-xs flex-shrink-0 mt-0.5"><i class="fa-solid fa-sparkles"></i></div><div class="glass-card rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 leading-relaxed">${gcFormatMd(m.text)}</div></div>`;
+            }).join('');
+            gcMessages.scrollTop = gcMessages.scrollHeight;
+        }
+
+        async function gcSend(text) {
+            const clean = text.trim();
+            if (!clean || gcBusy) return;
+            const chat = gcGetActiveChat();
+            if (chat.messages.length === 0) chat.title = clean.length > 26 ? clean.slice(0, 26) + '...' : clean;
+            chat.messages.push({ role: 'user', text: clean });
+            gcSave(); gcRenderHistory(); gcRenderMessages();
+            gcInput.value = '';
+            gcBusy = true;
+            gcSendBtn.disabled = true;
+
+            const wantsImg = gcWantsImage(clean);
+            const loader = document.createElement('div');
+            loader.className = 'flex items-center gap-3 text-xs text-emerald-400 p-2';
+            loader.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${wantsImg ? 'Rasm chizilmoqda...' : 'Javob yozilmoqda...'}`;
+            gcMessages.appendChild(loader);
+            gcMessages.scrollTop = gcMessages.scrollHeight;
+
+            try {
+                if (wantsImg) {
+                    const imageUrl = await gcFetchImage(clean);
+                    chat.messages.push({ role: 'model', text: clean, imageUrl });
+                } else {
+                    const reply = await gcFetchReply(chat.messages);
+                    chat.messages.push({ role: 'model', text: reply });
+                }
+            } catch {
+                chat.messages.push({ role: 'model', text: "API bilan bog‘lanishda xatolik yuz berdi. API kalitingizni tekshiring yoki bo‘sh qoldirib Demo AI rejimidan foydalaning." });
+            } finally {
+                gcBusy = false;
+                gcSendBtn.disabled = false;
+                gcSave(); gcRenderMessages();
+            }
+        }
+
+        function openGuestChat() {
+            gcGetActiveChat();
+            gcSave();
+            gcRenderHistory();
+            gcRenderMessages();
+            gcInput.focus();
+        }
+
+        function switchGuestPage(page) {
+            document.querySelectorAll('.gc-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById('gc-page-' + page)?.classList.remove('hidden');
+
+            const titlesMap = {
+                home: 'Bosh sahifa',
+                chat: gcGetActiveChat().title,
+                tools: 'AI Asboblar',
+                profile: 'Mening Profilim'
+            };
+            if (gcChatTitle) gcChatTitle.textContent = titlesMap[page] || 'Zenith_AI';
+
+            document.querySelectorAll('.gc-nav-btn').forEach(btn => {
+                const active = btn.dataset.gcPage === page;
+                btn.className = active
+                    ? 'gc-nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 border border-emerald-400/35 text-emerald-400 transition-all'
+                    : 'gc-nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 transition-all';
+            });
+
+            gcSidebar.classList.add('-translate-x-full');
+            gcBackdrop.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.gc-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchGuestPage(btn.dataset.gcPage));
+        });
+
+        async function runGuestTool(mode) {
+            const input = document.getElementById('gc-tool-input')?.value.trim();
+            const out = document.getElementById('gc-tool-output');
+            if (!input) {
+                showAdminToast('Avval matn kiriting!');
+                return;
+            }
+            out.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1 text-emerald-400"></i> Tayyorlanmoqda...';
+
+            const apiKey = (appSettings.apiKey || '').trim();
+            if (!apiKey) {
+                await new Promise(r => setTimeout(r, 450));
+                if (mode === 'translate') {
+                    out.innerHTML = gcFormatMd(`**Tarjima (Demo):**\n\n"${input}"\n\n*(To‘liq tarjima uchun Admin → AI Sozlamalariga Gemini API kaliti kiriting.)*`);
+                } else if (mode === 'summarize') {
+                    const short = input.length > 90 ? input.slice(0, 90) + '...' : input;
+                    out.innerHTML = gcFormatMd(`**Qisqacha mazmun:**\n- ${short}\n- Asosiy fikr ajratib olindi.`);
+                } else {
+                    out.innerHTML = gcFormatMd(`\`\`\`javascript\n// Vazifa: ${input.slice(0, 40)}\nfunction executeTask() {\n    console.log("Zenith_AI vazifani bajardi!");\n}\nexecuteTask();\n\`\`\``);
+                }
+                return;
+            }
+
+            const promptMap = {
+                translate: `Quyidagi matnni aniq va tabiiy qilib o'zbek tiliga tarjima qil:\n\n${input}`,
+                summarize: `Quyidagi matnni qisqa punktlar ko'rinishida o'zbek tilida qisqartir:\n\n${input}`,
+                code: `Quyidagi vazifaga toza va ishlaydigan kod yozib ber:\n\n${input}`
+            };
+            try {
+                const reply = await gcFetchReply([{ role: 'user', text: promptMap[mode] }]);
+                out.innerHTML = gcFormatMd(reply);
+            } catch {
+                out.textContent = "Xatolik yuz berdi. API kalitni tekshiring!";
+            }
+        }
+
+        const THEME_KEY = 'zenith_admin_theme';
+
+        function applyTheme(mode) {
+            const isLight = mode === 'light';
+            document.body.classList.toggle('light-mode', isLight);
+            document.querySelectorAll('.theme-icon').forEach(ic => {
+                ic.className = isLight ? 'theme-icon fa-solid fa-moon text-indigo-600' : 'theme-icon fa-solid fa-sun';
+            });
+            document.querySelectorAll('.theme-text').forEach(tx => {
+                tx.textContent = isLight ? 'Tun' : 'Kun';
+            });
+            localStorage.setItem(THEME_KEY, mode);
+        }
+
+        function toggleTheme() {
+            const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+            applyTheme(next);
+            showAdminToast(next === 'light' ? 'Kun rejimi yoqildi ☀️' : 'Tun rejimi yoqildi 🌙');
+        }
+
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+        document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleTheme);
+        document.getElementById('login-theme-btn')?.addEventListener('click', toggleTheme);
+        document.getElementById('gc-theme-btn')?.addEventListener('click', toggleTheme);
+
+        gcForm.addEventListener('submit', (e) => { e.preventDefault(); gcSend(gcInput.value); });
+        gcImageModeBtn.addEventListener('click', () => {
+            gcImageMode = !gcImageMode;
+            gcImageModeBtn.classList.toggle('bg-amber-500/20', gcImageMode);
+            gcImageModeBtn.classList.toggle('border-amber-400', gcImageMode);
+            gcImageModeBtn.classList.toggle('text-amber-400', gcImageMode);
+            gcInput.placeholder = gcImageMode ? "Rasm tasvirini yozing..." : "Zenith_AI ga savol yozing yoki 'Rasm chiz: ...'";
+            showAdminToast(gcImageMode ? 'Rasm yaratish rejimi yoqildi!' : 'Oddiy chat rejimi');
+        });
+        document.getElementById('gc-new-chat-btn').addEventListener('click', () => {
+            const id = 'gc_' + Date.now();
+            gcChats.unshift({ id, title: 'Yangi suhbat', messages: [] });
+            gcActiveId = id;
+            gcSave();
+            switchGuestPage('chat');
+            gcRenderHistory();
+            gcRenderMessages();
+            gcInput.focus();
+        });
+        document.getElementById('gc-clear-btn').addEventListener('click', () => {
+            const chat = gcGetActiveChat();
+            chat.messages = [];
+            chat.title = 'Yangi suhbat';
+            gcSave(); gcRenderHistory(); gcRenderMessages();
+            showAdminToast('Suhbat tozalandi');
+        });
+        document.getElementById('gc-logout-btn')?.addEventListener('click', () => {
+            guestChatView.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            showRoleSelection();
+        });
+        document.getElementById('gc-open-sidebar')?.addEventListener('click', () => {
+            gcSidebar.classList.remove('-translate-x-full');
+            gcBackdrop.classList.remove('hidden');
+        });
+        document.getElementById('gc-close-sidebar')?.addEventListener('click', () => {
+            gcSidebar.classList.add('-translate-x-full');
+            gcBackdrop.classList.add('hidden');
+        });
+        gcBackdrop.addEventListener('click', () => {
+            gcSidebar.classList.add('-translate-x-full');
+            gcBackdrop.classList.add('hidden');
+        });
+
+        document.getElementById('admin-logout-btn').addEventListener('click', () => {
+            dashboard.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            document.getElementById('login-pass').value = '';
+            showRoleSelection();
+            showAdminToast('Tizimdan chiqdingiz');
+        });
+
+        const sidebar = document.getElementById('admin-sidebar');
+        const backdrop = document.getElementById('admin-backdrop');
+        document.getElementById('open-sidebar-btn')?.addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        });
+        const closeSidebar = () => {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        };
+        document.getElementById('close-sidebar-btn')?.addEventListener('click', closeSidebar);
+        backdrop?.addEventListener('click', closeSidebar);
+
+        const pageTitle = document.getElementById('page-title');
+        const navBtns = document.querySelectorAll('.admin-nav-btn');
+        const tabs = document.querySelectorAll('.admin-tab');
+        const titles = {
+            'overview': "Umumiy Ko‘rinish",
+            'users': "Foydalanuvchilar Boshqaruvi",
+            'ai-control': "AI Sozlamalari",
+            'logs': "Tizim Loglari"
+        };
+
+        function switchAdminTab(target) {
+            navBtns.forEach(b => {
+                b.className = 'admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 border border-transparent text-sm font-medium transition-all';
+            });
+            const activeBtn = document.querySelector(`.admin-nav-btn[data-tab="${target}"]`);
+            if (activeBtn) {
+                activeBtn.className = 'admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-sm font-semibold transition-all';
+            }
+            tabs.forEach(t => t.classList.add('hidden'));
+            document.getElementById('tab-' + target)?.classList.remove('hidden');
+            pageTitle.textContent = titles[target] || 'Admin Panel';
+            closeSidebar();
+        }
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
+        });
+
+        document.getElementById('save-settings-btn').addEventListener('click', () => {
+            appSettings.maintenance = document.getElementById('setting-maintenance').checked;
+            appSettings.imageGen = document.getElementById('setting-image-gen').checked;
+            appSettings.announcement = document.getElementById('setting-announcement').value.trim();
+            appSettings.apiKey = document.getElementById('setting-api-key').value.trim();
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+            applySettingsToUI();
+            addSystemLog('CONFIG', 'Tizim sozlamalari saqlandi', 'text-emerald-400');
+            showAdminToast('Sozlamalar muvaffaqiyatli saqlandi!');
+        });
+
+        document.getElementById('quick-clear-cache').addEventListener('click', () => {
+            addSystemLog('CACHE', 'Tizim keshi tozalandi', 'text-amber-300');
+            showAdminToast('AI kesh muvaffaqiyatli tozalandi!');
+        });
+
+        document.getElementById('quick-backup-btn').addEventListener('click', () => {
+            const backupData = {
+                exportedAt: new Date().toISOString(),
+                usersCount: usersList.length,
+                users: usersList,
+                settings: { ...appSettings, apiKey: appSettings.apiKey ? '***HIDDEN***' : '' },
+                logs: systemLogs
+            };
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Zenith_AI_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            addSystemLog('BACKUP', 'Zaxira nusxa (.json) yuklab olindi', 'text-emerald-400');
+            showAdminToast('Zaxira nusxa (Backup) yuklab olindi!');
+        });
+
+        document.getElementById('quick-announce-btn').addEventListener('click', () => {
+            switchAdminTab('ai-control');
+            document.getElementById('setting-announcement').focus();
+        });
+
+        document.getElementById('clear-logs-btn').addEventListener('click', () => {
+            systemLogs = [];
+            localStorage.setItem(LOGS_KEY, JSON.stringify(systemLogs));
+            renderLogs();
+            showAdminToast('Loglar tozalandi');
+        });
+
+        document.getElementById('user-search')?.addEventListener('input', (e) => {
+            renderUsersTable(e.target.value);
+        });
+
+        renderUsersTable();
+        updateDashboardStats();
+        renderLogs();
+        applySettingsToUI();
+    </script>
+</body>
+</html>
+```
